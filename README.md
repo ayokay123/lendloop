@@ -7,6 +7,12 @@ A neighborhood tool-lending board. Borrow what you need. Lend what you don't.
 - **Convex** for data, business rules and access control
 - **n8n** for notifications and overdue reminders
 
+## Live demo
+
+https://lendloop-lake.vercel.app
+
+Sign in with Google or email. The demo uses a Clerk development instance, so the sign-in page is labelled "Development mode". See [Deployment](#deployment) for what runs where.
+
 ## What it does
 
 | Who | Can |
@@ -101,6 +107,16 @@ pnpm typecheck
 pnpm lint
 pnpm build
 ```
+
+## Deployment
+
+| Part | Where | How |
+| --- | --- | --- |
+| Next.js app | Vercel | `vercel deploy --prod`, with `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` set as project environment variables |
+| Convex | Convex cloud, production deployment | `npx convex deploy`, with the Convex variables below set on the production deployment |
+| n8n | Fly.io, one always-on machine with a volume | `fly deploy` from `n8n/` (`n8n/fly.toml`, `n8n/Dockerfile`); `N8N_ENCRYPTION_KEY` is a Fly secret |
+
+The hosted n8n uses the same image version and the same exported workflows as local. `n8n/fly-entrypoint.sh` only hands the mounted volume to the unprivileged `node` user before starting n8n. Production has its own `N8N_SIGNING_SECRET`, different from the local one; it is loaded into the hosted n8n credential over stdin, the same way `n8n/setup.sh` does locally.
 
 ## Environment variables
 
