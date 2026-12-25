@@ -1,0 +1,22 @@
+# Local n8n for the LendLoop automations. Convex and Next.js run on the host.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.7.5
+    ports:
+      - "5678:5678"
+    environment:
+      # Where the workflows reach Convex HTTP actions (the *.convex.site URL in the cloud).
+      CONVEX_SITE_URL: ${CONVEX_SITE_URL:-http://host.docker.internal:3211}
+      # Lets workflows read CONVEX_SITE_URL. No secret is passed this way:
+      # the signing secret lives in an n8n credential.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-UTC}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY in .env}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+volumes:
+  n8n_data:
